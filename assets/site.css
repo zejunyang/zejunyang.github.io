@@ -236,4 +236,7 @@ footer a:hover{color:var(--paper)}
 .essay h1{margin:0 0 10px;font-weight:400;font-size:clamp(28px,4vw,44px);letter-spacing:.08em;line-height:1.45}
 .essay .meta{margin:0 0 36px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim)}
 .essay p{margin:0 0 1.2em}
+.essay blockquote{margin:0 0 1.6em;padding:2px 0 2px 22px;border-left:2px solid var(--cinnabar)}
+.essay blockquote p{margin:0 0 .4em;font-size:17px;line-height:2.1;color:var(--paper)}
+.essay .source{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--dim);margin:28px 0 0}
 .essay .back{font-size:14px;letter-spacing:.24em;color:var(--dim);text-decoration:none}
