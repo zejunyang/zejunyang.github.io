@@ -6,11 +6,11 @@
   <description>一个关于智能体、符号与旧书的个人博客。</description>
   <language>zh-CN</language>
   <item>
-    <title>不求大道，纵负贤才</title>
-    <link>https://zejunyang.github.io/posts/qian/</link>
-    <guid>https://zejunyang.github.io/posts/qian/</guid>
-    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
-    <description>《悟真篇》第一首与断臂求法：两段旧书拒绝同一笔算术——用小换大。</description>
+    <title>浅谈我理解的FDE做事方法论</title>
+    <link>https://zejunyang.github.io/posts/fde/</link>
+    <guid>https://zejunyang.github.io/posts/fde/</guid>
+    <pubDate>Mon, 21 Dec 2026 14:40:00 GMT</pubDate>
+    <description>明确问题是什么，在真实业务场景和框架下给出可评测的解决问题的产品。</description>
   </item>
 </channel>
 </rss>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浅谈我理解的FDE做事方法论 · 玄览</title>
+<meta name="description" content="明确问题是什么，在真实业务场景和框架下给出可评测的解决问题的产品。">
+<meta name="theme-color" content="#090e0d">
+<link rel="canonical" href="https://zejunyang.github.io/posts/fde/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="玄览">
+<meta property="og:title" content="浅谈我理解的FDE做事方法论">
+<meta property="og:description" content="明确问题是什么，在真实业务场景和框架下给出可评测的解决问题的产品。">
+<meta property="og:url" content="https://zejunyang.github.io/posts/fde/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zejunyang.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="玄览两个大字，深色底，旁边一行小字：写智能体，也读旧书。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="浅谈我理解的FDE做事方法论">
+<meta name="twitter:description" content="明确问题是什么，在真实业务场景和框架下给出可评测的解决问题的产品。">
+<link rel="alternate" type="application/rss+xml" title="玄览" href="/feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090e0d'/%3E%3Cg fill='%23dedacb'%3E%3Crect x='7' y='5' width='18' height='2.4'/%3E%3Crect x='7' y='9.2' width='18' height='2.4'/%3E%3Cpath d='M7 13.4h7.5v2.4H7zM17.5 13.4H25v2.4h-7.5zM7 17.6h7.5V20H7zM17.5 17.6H25V20h-7.5zM7 21.8h7.5v2.4H7zM17.5 21.8H25v2.4h-7.5zM7 26h7.5v2.4H7zM17.5 26H25v2.4h-7.5z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  /* Hallmark · job: blog article · hero: banner · copy: verbatim */
+  /* Keep the two decision criteria scannable without changing the manuscript. */
+  .priority strong{white-space:nowrap}
+  .priority span{display:block;margin-block-start:.4em;padding-inline-start:1.2em}
+  .priority span strong{color:var(--patina);font-weight:400}
+</style>
+</head>
+<body>
+<a class="skip-essay" href="#essay">跳到正文</a>
+
+<header class="nav">
+  <a class="brand" href="/" data-glyph="000011" aria-label="玄览首页"><span>XUANLAN</span></a>
+  <nav aria-label="主导航">
+    <a href="/#posts">文章</a>
+    <a href="/#about">关于</a>
+    <a href="https://github.com/zejunyang">GitHub</a>
+  </nav>
+</header>
+
+<main id="essay" tabindex="-1">
+  <article class="essay">
+    <header class="essay-head">
+      <h1>浅谈我理解的<wbr>FDE做事方法论</h1>
+      <p class="meta">
+        <span>写智能体　第一篇</span>
+        <span data-glyph="111111">乾为天</span>
+        <time datetime="2026-12-21">2026.12.21</time>
+      </p>
+    </header>
+
+    <div class="prose">
+      <section aria-label="引言">
+        <p>之前工作中做过几个要求AI 智能体指标相关的项目，然后又因为兴趣参加了腾讯第三届智能渗透黑客松，排名<a class="rank" href="https://tsecbench.zc.tencent.com/verify/agent/34911/d9a0ec15c3f333fd79a7468e" rel="noreferrer" aria-label="58/634，查看腾讯第三届智能渗透黑客松成绩">58/634</a>,后来就因为半兴趣半职业的考量，就去考了一个腾讯的<abbr lang="en">FDE</abbr>证书，收获不少。然后去参加了腾讯的<abbr lang="en">FDE</abbr>精英班，这个收获不多，内容并无新意。就是其中有一个判断比较有意思：目前国内agent项目以数据分析、生成文本、知识库三类为主。</p>
+        <p>后来，我看到Anthropic的关于<abbr lang="en">FDE</abbr>的文章，其中的4D AI流畅度框架令人感觉抽象的十分优雅，尤其是其可以适配发展迅速的模型能力。本文主要就是基于我的一些经验经历总结出的对<abbr lang="en">FDE</abbr>做的事情的理解。</p>
+        <p class="thesis"><span>一句话总结<abbr lang="en">FDE</abbr>做的事情：</span>明确问题是什么，在真实业务场景和框架下给出可评测的解决问题的产品。</p>
+        <p>为什么没有将“沉淀”放在这句话凸出，是因为这里将沉淀的含义隐含了，个人感觉整体更精炼。当然后面也会对沉淀的内容展开说。</p>
+        <p>下面我对这句话进行扩充，描述详细的含义。</p>
+      </section>
+
+      <section>
+        <h2><span>一.</span>明确问题是什么</h2>
+        <p>首先需要明确<strong>当前需要解决的问题是什么</strong>，一般有三个要点：问题出在那一步、这一步谁在用、成功解决问题的标准是什么。</p>
+        <p class="priority">其次需要明确解决问题的优先级，一般从<strong>四筛两排</strong>考虑，
+          <span><strong>四筛</strong>决定值不值得做：业务负责人关注度、痛点程度、数据基础、可量化，</span>
+          <span><strong>两排</strong>看能不能做：技术可行性、流程阻力。</span>
+        </p>
+        <p>然后需要思考<strong>解决问题的方案</strong>，一般需要思考三点：数据能不能出网、有没有现成的skill或产品可用、非LLM实现是否更好（往往混合多种实现，比如决策模型更适合质量门控、机器学习模型更适合预测、纯代码更适合确定性流程、单次API调用更适合单次分类或摘要、运筹学求解器更适合优化。）</p>
+      </section>
+
+      <section>
+        <h2><span>二.</span>在真实的业务场景和框架下</h2>
+        <p>要弄清楚问题所在的真实的业务场景情况，一般用的方法有三种：跟着一线走一遍、让一线回忆真实案例、一线新老员工对比。</p>
+        <p>然后做一个demo，一周内，同时最好有一些真实数据。用这个和客户明确demo是否覆盖了解决问题的核心场景、方向对不对，持续迭代直到客户确认demo覆盖了解决问题的核心场景，且方向对。这个时候可以进一步做出原型。</p>
+        <p>当然，这里面还涉及了agent开发/vibe coding知识就不展开了，只简要说明我总结的agent开发要点。分四方面八个要点：</p>
+        <ol role="list">
+          <li><span class="ordinal">1.</span><span><strong>编排</strong>（编排模式、输入输出契约、退出条件与错误处理、内容护栏、可观测）</span></li>
+          <li><span class="ordinal">2.</span><span><strong>知识</strong>（ETL+llama_index+Neo4j/qdrant）</span></li>
+          <li><span class="ordinal">3.</span><span><strong>工具</strong>(工具接入和权限治理)</span></li>
+          <li><span class="ordinal">4.</span><span><strong>引擎</strong>（pi/langchain等引擎组件化）</span></li>
+        </ol>
+        <p>另外，对AI Agent的输出标明属于那个来源，这样更容易建立信任，一般有三种来源：知识库实证、接口实证、AI推断。</p>
+        <p>我个人最喜欢的部分是Anthropic提出的<strong>4D AI流畅度框架</strong>，可以用于在思考问题方案、构建解决问题的产品的整个过程中，随时从更高的抽象层级去思考印证。这个框架有四个要点：</p>
+        <ol role="list">
+          <li><span class="ordinal">1.</span><span><strong>委派</strong>：决定哪些工作交给AI完成，哪些自己完成。</span></li>
+          <li><span class="ordinal">2.</span><span><strong>描述</strong>：与AI系统有效沟通，说明背景等。</span></li>
+          <li><span class="ordinal">3.</span><span><strong>辨别</strong>：批判性的评估AI的输出。</span></li>
+          <li><span class="ordinal">4.</span><span><strong>审慎</strong>：确保负责任的AI协作，比如透明度、合规等。</span></li>
+        </ol>
+        <p>我觉得框架的最大亮点是：她可以适配目前日新周异的AI能力的发展速度，不那么容易过时。</p>
+      </section>
+
+      <section>
+        <h2><span>三.</span>可评测</h2>
+        <p>对于原型，我们需要再考虑2块内容：四维验收、爬山测试。</p>
+        <h3><span>1.</span>四维验收</h3>
+        <p>不同的业务场景情况下，验收的重点指标肯定有所差异。一些常见的较为通用性的有：人效提升、准确率、人可接管等。以一个知识库问答agent为例子说明四个方面的验收要点，当然其他类型agent就需要灵活调整，不能硬套：</p>
+        <ul role="list">
+          <li><strong>效果</strong>（准确率/拒答率/相关性评分）、</li>
+          <li><strong>效率</strong>（响应时间/人效提升/人工介入率）、</li>
+          <li><strong>采纳</strong>（周活跃率/使用深度/留存率）、</li>
+          <li><strong>合规</strong>（拒答优于胡答/可溯源/人可接管）。</li>
+        </ul>
+        <p>验收的指标确定后，就可以对原型进行爬山测试，使其不停的迭代改进。</p>
+        <h3><span>2.</span>爬山测试</h3>
+        <p>构建评测集（分爬山集和保留集，保留集是为了发布前比对）。</p>
+        <p>爬山测试就是对爬山评测集进行多次全量跑，然后进行故障聚类，再进行端到端调优。直到达到验收标准。</p>
+        <p>达到标准之后，建立AI试点组和人工组的对比，跑2-4周试点拿真实的对照数据，真实的试点数据更有说服力。</p>
+        <p>当然，最后还有长期维护和为了后续类似项目所做的沉淀动作。长期维护我觉得重点是保持前面的优势不劣化，比如知识库型智能体，目标单位或组织新增了一批文件需要加入知识库，这个时候加入后需要跑评测集确保不劣化。</p>
+      </section>
+
+      <section>
+        <h2><span>四、</span>沉淀</h2>
+        <p>各种维度的说法很多，我总结有以下5种：</p>
+        <ol role="list">
+          <li><span class="ordinal">1.</span><span><strong>行业知识</strong>（业务术语、决策逻辑、领域规则）</span></li>
+          <li><span class="ordinal">2.</span><span><strong>系统接口经验</strong>（数据在哪、API怎么调、权限怎么走）</span></li>
+          <li><span class="ordinal">3.</span><span><strong>流程规则</strong>（什么场景该走什么路径、异常怎么处理）</span></li>
+          <li><span class="ordinal">4.</span><span><strong>skill或产品</strong></span></li>
+          <li><span class="ordinal">5.</span><span><strong>评测集</strong>（含失败样本）</span></li>
+        </ol>
+        <p>沉淀本质上用的是本体化项目的做法，越到后期同类项目的成本越低，因为复用的内容和质量越来越好。</p>
+      </section>
+
+      <hr>
+      <p>还有一些<abbr lang="en">FDE</abbr>之外的思考，我在腾讯<abbr lang="en">FDE</abbr>精英班现场也提出了这个思考，但各个问答也没有出人预料与新意。</p>
+      <p>就是<abbr lang="en">FDE</abbr>的沉淀在后期，意味着旧人的能力新人都有，旧人的优势是在于积累的判断力和发现过程中随时变化的机会。</p>
+      <p>还有一点，就是请<abbr lang="en">FDE</abbr>入场的企业，其一线员工岂会不知浪潮之下，十不存一。这个时候网上有些地方是说的让一线员工认识到这个智能体真能对工作提效，却总是遮遮掩掩。我来继续说，提效后就是一个人做十个人工作的必然结果，所以理想情况就是让一线员工观念上拥抱AI带来的变化，并积极适应，这样即便浪潮来了打在身上，也能多一份坦然和机会。</p>
+      <p>另外，在精英班的现场，有个70后的企业主，说<abbr lang="en">FDE</abbr>的旧人未来的去处，实际上很多中小企业是需要有经验的旧人陪跑的，这个说法也有意思，虽然这类需求应该也只占小部分。</p>
+      <p>去年过年之前，我还在弄clawdbot，然后现在GPT-6.3-Astra的代码直出视频、碎纸复原等的前沿能力，也就只是一年。看着这样一种浪潮变化，对我来说也是一种美的享受。</p>
+    </div>
+    <a class="back" href="/#posts">回到文章</a>
+  </article>
+</main>
+
+<footer>
+  <span>© 2026 玄览</span>
+  <nav aria-label="页脚链接">
+    <a href="https://github.com/zejunyang">GitHub</a>
+    <a href="/feed.xml">RSS</a>
+  </nav>
+  <span>托管于 GitHub Pages</span>
+</footer>
+
+<script src="/assets/site.js"></script>
+</body>
+</html>

@@ -8,6 +8,8 @@ html{overflow-x:clip;color-scheme:dark}
   --patina:#7db3a1;
   --cinnabar:#d24a33;
   --serif:"Xuanlan Serif","Songti SC","STSong","SimSun",serif;
+  /* The display subset lacks characters needed for long-form writing. */
+  --reading:"Source Han Serif SC","Source Han Serif CN","Noto Serif CJK SC","Noto Serif SC","Songti SC","STSong","SimSun",serif;
   --latin:"Cormorant Garamond","Xuanlan Serif","Songti SC",serif;
   --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Xuanlan Serif","Songti SC",monospace;
   --pad:clamp(24px,6vw,96px);
@@ -15,7 +17,7 @@ html{overflow-x:clip;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-  margin:0;background:var(--ink);color:var(--paper);
+  margin:0;overflow-x:clip;background:var(--ink);color:var(--paper);
   font-family:var(--serif);font-size:16px;font-weight:400;line-height:1.9;letter-spacing:.02em;text-autospace:normal;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
@@ -230,13 +232,47 @@ footer a:hover{color:var(--paper)}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-/* 文章页。首页版心不动，正文行长只加在这里。 */
-.essay{max-width:53ic;margin:0 auto;padding:140px var(--pad) 96px}
-.essay .kicker{margin:0 0 18px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--dim)}
-.essay h1{margin:0 0 10px;font-weight:400;font-size:clamp(28px,4vw,44px);letter-spacing:.08em;line-height:1.45}
-.essay .meta{margin:0 0 36px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim)}
-.essay p{margin:0 0 1.2em}
-.essay blockquote{margin:0 0 1.6em;padding:2px 0 2px 22px;border-left:2px solid var(--cinnabar)}
-.essay blockquote p{margin:0 0 .4em;font-size:17px;line-height:2.1;color:var(--paper)}
-.essay .source{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--dim);margin:28px 0 0}
-.essay .back{font-size:14px;letter-spacing:.24em;color:var(--dim);text-decoration:none}
+/* Long-form reading */
+.post-copy,.essay{font-family:var(--reading);min-width:0}
+.post-copy h3,.essay :is(h1,h2,h3){min-width:0;overflow-wrap:break-word;text-wrap:balance}
+.skip-essay{position:absolute;inset-block-start:-10rem;inset-inline-start:1rem;z-index:6}
+.skip-essay:focus{inset-block-start:1rem;padding:.5rem 1rem;background:var(--ink)}
+.essay{
+  width:calc(100% - 2 * var(--pad));max-width:40em;margin:0 auto;
+  padding-block-start:clamp(6.5rem,12vw,9rem);
+  font-size:clamp(1.0625rem,.98rem + .26vw,1.125rem);line-height:1.95;
+  overflow-wrap:anywhere;
+}
+.essay-head{border-bottom:1px solid var(--line);margin-bottom:2em}
+.essay h1{margin:0;font-size:clamp(1.875rem,1.4rem + 1.8vw,2.75rem);line-height:1.4;font-weight:600}
+.essay .meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.5em 1.1em;
+  margin:1.2em 0 1.75em;color:var(--dim);font-size:.875rem;letter-spacing:normal;
+}
+.meta [data-glyph]{display:inline-flex;gap:.55em;align-items:center}
+.meta svg{width:1em;height:1.2em;fill:var(--cinnabar)}
+.meta time{margin-inline-start:auto;font-family:var(--mono);font-size:.8125rem}
+.prose p,.prose :is(ul,ol){margin:0 0 1.2em;text-wrap:pretty}
+.prose a{color:var(--patina);text-underline-offset:.22em}
+.prose .rank{white-space:nowrap}
+.prose a:hover,.essay .back:hover{color:var(--paper)}
+.essay a:active{color:var(--patina);text-decoration-color:var(--cinnabar)}
+.prose .thesis{
+  margin-block:1.7em;padding-inline-start:1em;border-inline-start:2px solid var(--cinnabar);
+  font-size:clamp(1.25rem,1rem + .65vw,1.5rem);line-height:1.75;text-wrap:balance;
+}
+.thesis span{display:block;font-size:1rem;margin-bottom:.35em;color:var(--patina)}
+.prose h2{
+  margin:2.3em 0 .85em;border-top:1px solid var(--line);padding-top:1.2em;
+  font-size:clamp(1.4rem,1.15rem + .75vw,1.75rem);font-weight:600;line-height:1.55;
+}
+.prose h3{margin:1.75em 0 .6em;font-size:1.15em;line-height:1.6}
+.prose :is(h2,h3) span{margin-inline-end:.35em}
+.prose strong,.prose h3{font-weight:600}
+.prose :is(ul,ol){list-style:none;padding:0}
+.prose li+li{margin-block-start:.45em}
+.prose ol li{display:grid;grid-template-columns:1.8em minmax(0,1fr);align-items:baseline}
+.prose .ordinal{font-family:var(--mono);color:var(--patina);font-size:.85em}
+.prose ul{padding-inline-start:1.25em;border-inline-start:1px solid var(--line)}
+.prose hr{width:3em;margin:3.2em auto;border:0;border-top:2px solid var(--cinnabar)}
+.essay .back{display:inline-block;margin-top:2em;padding-block:.6em;color:var(--dim);font-size:1rem;text-underline-offset:.35em}
