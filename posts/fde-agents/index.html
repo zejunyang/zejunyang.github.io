@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从 FDE 视角重新审视之前响应项目指标的 AI 智能体 · 玄览</title>
+<meta name="description" content="回头看微烛、方案虫和大模型安全合规 Skill：哪些事交给了 AI，哪些还得人来把关？">
+<meta name="theme-color" content="#090e0d">
+<link rel="canonical" href="https://zejunyang.github.io/posts/fde-agents/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="玄览">
+<meta property="og:title" content="从 FDE 视角重新审视之前响应项目指标的 AI 智能体">
+<meta property="og:description" content="回头看微烛、方案虫和大模型安全合规 Skill：哪些事交给了 AI，哪些还得人来把关？">
+<meta property="og:url" content="https://zejunyang.github.io/posts/fde-agents/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zejunyang.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="玄览两个大字，深色底，旁边一行小字：写智能体，也读旧书。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="从 FDE 视角重新审视之前响应项目指标的 AI 智能体">
+<meta name="twitter:description" content="回头看微烛、方案虫和大模型安全合规 Skill：哪些事交给了 AI，哪些还得人来把关？">
+<link rel="alternate" type="application/rss+xml" title="玄览" href="../../feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090e0d'/%3E%3Cg fill='%23dedacb'%3E%3Crect x='7' y='5' width='18' height='2.4'/%3E%3Crect x='7' y='9.2' width='18' height='2.4'/%3E%3Cpath d='M7 13.4h7.5v2.4H7zM17.5 13.4H25v2.4h-7.5zM7 17.6h7.5V20H7zM17.5 17.6H25V20h-7.5zM7 21.8h7.5v2.4H7zM17.5 21.8H25v2.4h-7.5zM7 26h7.5v2.4H7zM17.5 26H25v2.4h-7.5z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  /* Hallmark · job: blog article · hero: banner · copy: verbatim */
+  /* Preserve the author's full essay; let wide figures outgrow the reading column. */
+  /* Hallmark · waive 59 · Dense chapters separated by a muted rule · The prose already breaks at the divider before each case study. */
+  /* Hallmark · waive 78 · Long document with in-flow numbered headings · Keep the essay chapter type consistent with the preceding article. */
+  :root{--veil:rgb(3 6 5 / .93)}
+  .essay h1 span{display:inline-block;max-width:100%}
+  .essay h1 span:first-child{display:block}
+  .essay-head{margin-bottom:0}
+  .essay .meta{margin-bottom:.65em}
+  @media (max-width:24rem){
+    .essay h1{font-size:clamp(1.625rem,8.25vw,1.875rem)}
+    .essay .meta{gap:.25em .75em}
+  }
+  .chapters{display:flex;flex-wrap:wrap;gap:0 1.45em;padding-block:.85em;font-size:.94em}
+  .chapters a{color:var(--patina);text-decoration:none;padding-block:.25em}
+  .chapters a:hover{text-decoration:underline;text-underline-offset:.3em}
+  .prose{container-type:inline-size}
+  .prose section{scroll-margin-block-start:1.25em}
+  .prose section:first-child h2{margin-top:0;border-top:none;padding-top:1.25em}
+  .prose h3.review{margin-top:2.25em;font-size:1.3em}
+  .prose .hint{display:block;margin-top:.35em;color:var(--patina);font-size:inherit}
+  .prose a[rel="prev"]{display:inline-block;max-width:100%}
+  .prose figure{margin:1.9em 0}
+  .prose .wide{margin-inline:min(0px,max(-6rem,50% + var(--pad) - 50dvi))}
+  .prose .portrait{width:min(100%,15rem);margin-inline:auto}
+  .shot,.prose video{display:block;outline:1px solid var(--line);outline-offset:-1px}
+  .shot{cursor:zoom-in}
+  .shot:focus-visible,.prose video:focus-visible{outline:2px solid var(--patina);outline-offset:4px}
+  .shot img,.prose video{display:block;width:100%;height:auto}
+  .prose figcaption{margin-top:.7em;font-size:.875rem;line-height:1.65;color:var(--dim);text-align:center;text-wrap:balance}
+  .recording figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:.45em 1.2em;flex-wrap:wrap;text-align:start}
+  .recording figcaption a{white-space:nowrap}
+  .recording time{font-family:var(--mono);font-size:.92em;margin-inline-start:.6em}
+  @container (min-width:36rem){
+    .origin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13.5rem);column-gap:2em;align-items:start}
+    .origin .portrait{grid-column:2;grid-row:1/4;margin-block:0}
+    .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15em;margin-block:1.9em}
+    .pair figure{margin:0}
+  }
+  .viewer{padding:0;border:1px solid var(--line);max-width:96dvi;max-height:95dvh;background:var(--ink);color:var(--paper);font:inherit}
+  .viewer:modal,.viewer::backdrop{overscroll-behavior:contain}
+  .viewer::backdrop{background:var(--veil);overflow:hidden}
+  .viewer form{display:flex;justify-content:flex-end;align-items:center;gap:.25em;flex-wrap:wrap;padding:.25em .5em;font-size:.95rem}
+  .viewer button{min-height:2.75rem;border:0;background:none;color:var(--patina);font:inherit;padding:.25em .85em;cursor:pointer}
+  .viewer button:hover{color:var(--paper)}
+  .viewer .frame{max-width:95dvi;max-height:calc(95dvh - 4rem);overflow:auto}
+  .viewer .frame:focus-visible{outline-offset:-2px}
+  .frame img{display:block;margin-inline:auto;max-width:100%;max-height:calc(95dvh - 4rem)}
+  .frame.full img{max-width:none;max-height:none}
+</style>
+</head>
+<body>
+<a class="skip-essay" href="#essay">跳到正文</a>
+<header class="nav">
+  <a class="brand" href="../../" data-glyph="000011" aria-label="玄览首页"><span>XUANLAN</span></a>
+  <nav aria-label="主导航">
+    <a href="../../#posts">文章</a>
+    <a href="../../#about">关于</a>
+    <a href="https://github.com/zejunyang">GitHub</a>
+  </nav>
+</header>
+
+<main id="essay" tabindex="-1">
+  <article class="essay">
+    <header class="essay-head">
+      <h1><span>从 FDE 视角重新审视</span><span>之前响应项目指标的</span> <span>AI 智能体</span></h1>
+      <p class="meta">
+        <span>写智能体　第二篇</span>
+        <span data-glyph="000000">坤为地</span>
+        <time datetime="2026-12-23">2026.12.23</time>
+      </p>
+      <nav class="chapters" aria-label="文内目录">
+        <a href="#weizhu">微烛</a>
+        <a href="#fanganchong">方案虫</a>
+        <a href="#compliance">大模型安全合规</a>
+      </nav>
+    </header>
+
+    <div class="prose">
+      <section id="weizhu">
+        <h2><span>一、</span>微烛智能渗透智能体</h2>
+        <div class="origin">
+          <p>这个智能渗透智能体，一开始并不是为了响应某个项目的指标，而是出自个人兴趣做的。后来看到腾讯举办第三届智能渗透黑客松，就报名参与了，当时名称还是 T3_Agent。</p>
+          <figure class="portrait">
+            <a class="shot" href="media/fig-01.webp" aria-label="放大查看腾讯评测成绩单">
+              <img src="media/fig-01-sm.webp" srcset="media/fig-01-sm.webp 640w, media/fig-01.webp 1080w" sizes="15rem" width="1080" height="1680" fetchpriority="high" alt="腾讯 TSecBench 评测成绩单，综合得分 90.68 分">
+            </a>
+            <figcaption>T3_Agent 目前还在腾讯评测的领先组。<small class="hint">点按文中图片可放大</small></figcaption>
+          </figure>
+          <p>最后成绩是 <strong>634 队中的第 58 名</strong>。后来我从编排角度看了前两名，还看了比较火的 ARTNEX，发现大家，包括 T3_Agent，比较有趣的一点是：用的都是<strong>去中心化黑板模式 + 中心化决策</strong>。底层编排思想是一致的。</p>
+          <p>比赛结束后，我又加了 UI。UI 原始打样还是用当时 Claude 最前沿的模型讨论后出的，看着也赏心悦目一些。</p>
+        </div>
+        <figure class="wide">
+          <a class="shot" href="media/fig-02.webp" aria-label="放大查看微烛初始界面">
+            <img src="media/fig-02-sm.webp" srcset="media/fig-02-sm.webp 900w, media/fig-02.webp 1851w" sizes="auto, (max-width: 1040px) 88vw, 912px" width="1851" height="1018" loading="lazy" decoding="async" alt="微烛的深色启动页，中央是环形星盘，下方是微烛二字">
+          </a>
+          <figcaption>微烛的初始界面</figcaption>
+        </figure>
+
+        <p>本来微烛可能就到此为止了。后来工作中遇到一个国内某银行的项目，涉及到 AI 智能体的攻击。从这儿开始，又加了一些功能。</p>
+        <p>常规的功能有：新建评估、规范报告生成、资产收集插件。可以实现对目标网站的自动渗透测试、生成报告。通过资产收集插件可以搜集目标网络资产，新建评估时可以选择这些资产。</p>
+        <div class="wide pair">
+          <figure>
+            <a class="shot" href="media/fig-03.webp" aria-label="放大查看新建评估界面">
+              <img src="media/fig-03-sm.webp" srcset="media/fig-03-sm.webp 900w, media/fig-03.webp 1848w" sizes="auto, (max-width: 660px) 88vw, 446px" width="1848" height="1015" loading="lazy" decoding="async" alt="新建评估窗口中的评估类型、名称与目标范围">
+            </a>
+            <figcaption>新建评估</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="media/fig-04.webp" aria-label="放大查看资产收集插件界面">
+              <img src="media/fig-04-sm.webp" srcset="media/fig-04-sm.webp 900w, media/fig-04.webp 1851w" sizes="auto, (max-width: 660px) 88vw, 446px" width="1851" height="1018" loading="lazy" decoding="async" alt="资产收集插件的配置区和资产列表">
+            </a>
+            <figcaption>资产收集插件</figcaption>
+          </figure>
+        </div>
+
+        <p>除了常规功能外，相对其他智能渗透 Agent，微烛还有三个比较有特色的功能。</p>
+        <h3><span>1.</span>匿名插件</h3>
+        <p>支持匿名代理，适配项目上对真实攻击形态的要求。两种方式可以混用。</p>
+        <p>第一种是使用虚拟货币按需付费的云端服务器。选择此类服务器时，会自动按需创建代理服务器，代理所有攻击流量，当前评估任务完成后自动销毁。这样可以做到高匿名。</p>
+        <p>第二种是将宿主机的 Clash 代理节点下发到执行引擎，复用宿主机的代理节点。这个匿名程度差一些，因为代理节点订阅的来源是有注册信息和日志痕迹的。</p>
+        <figure class="wide">
+          <a class="shot" href="media/fig-05.webp" aria-label="放大查看代理插件界面">
+            <img src="media/fig-05-sm.webp" srcset="media/fig-05-sm.webp 900w, media/fig-05.webp 1851w" sizes="auto, (max-width: 1040px) 88vw, 912px" width="1851" height="1018" loading="lazy" decoding="async" alt="微烛代理池中的几种配置选项">
+          </a>
+          <figcaption>代理插件</figcaption>
+        </figure>
+
+        <h3><span>2.</span>小程序自动评估</h3>
+        <p>逐渐地，这个功能也有部分开源项目了，但集成到智能渗透 Agent 的还不多。只需要登录 PC 微信，打开小程序，有了缓存后，新建评估就能直接选择这个小程序进行自动渗透测试。</p>
+
+        <h3><span>3.</span>单任务会话标签</h3>
+        <p>这个也算是比较有特色的功能。虽然相对容易实现，但是市面上见得相对少，而在实际使用中是有明显作用的。</p>
+        <p>针对每个任务，都有一个对应当前任务的会话。这个会话可以对目前任务范围内的成果进行解读、复测、进一步探索执行。</p>
+        <figure class="wide">
+          <a class="shot" href="media/fig-06.webp" aria-label="放大查看单任务会话标签">
+            <img src="media/fig-06-sm.webp" srcset="media/fig-06-sm.webp 900w, media/fig-06.webp 1851w" sizes="auto, (max-width: 1040px) 88vw, 912px" width="1851" height="1018" loading="lazy" decoding="async" alt="当前评估的会话标签，任务成果和追问显示在同一个窗口里">
+          </a>
+          <figcaption>单任务会话标签</figcaption>
+        </figure>
+        <figure class="wide recording">
+          <video controls playsinline preload="none" loading="lazy" width="1852" height="1020" poster="media/weizhu-cover.webp" aria-labelledby="weizhu-demo">
+            <source src="media/weizhu.mp4" type="video/mp4">
+          </video>
+          <figcaption><span id="weizhu-demo">微烛的一次完整任务，从评估测试目标到生成报告。<time datetime="PT10M17S">10:17</time></span><a href="media/weizhu.mp4" aria-label="单独打开微烛演示视频，MP4 格式">单独播放 MP4</a></figcaption>
+        </figure>
+
+        <h3 class="review">从 FDE 视角看微烛</h3>
+        <p>微烛解决的就是客户的安全风险需要被发现，且要适应 AI 渗透的趋势，并提交规范化的报告。</p>
+        <p>从解决问题的方案来看，微烛考虑了数据出不出网的问题，使用国内模型、脱敏报告、引擎内数据每周自动提示清理的方式。使用了成熟的 pi agent 作为引擎。在工具权限治理方面，使用 pi 的 call tools，在程序级保证禁止删除、破坏性命令。</p>
+        <p><strong>真实业务场景。</strong>企业单位或组织发现自身的安全风险，评测在 AI 渗透趋势下的防护能力。这个之前是手工渗透加漏扫，今年 AI 渗透的趋势已经十分明显。</p>
+        <p><strong>人和微烛的分工。</strong>人做的是输入测试目标、准备好节点订阅和虚拟货币预充值，微烛可以自动完成测试任务并输出规范化报告。</p>
+        <p><strong>如何辨别微烛的输出？</strong>任务标签会话可以有针对性地解读、复测。人可以根据经验把关产出的报告。</p>
+        <p><strong>合规授权范围。</strong>人需要对给的目标负责，有授权书等。同时，任务中探索到超出范围的目标会弹出审批，只有人审批后才会扩大范围。</p>
+        <p>但是对细节实现，我记得没有程序级的保证。如果改进的话，对这种审批流，我可能会引入 AG-UI 这个项目，将智能体前后端解耦，且适配审批流。</p>
+
+        <h3>可评测</h3>
+        <p>效果方面，与顶尖红队人员尚有差距，但是最后的安全风险发现成果已经可以覆盖常规红队水准，且在密码加密缺陷这一块更为突出。</p>
+        <p>效率方面主要是人效提升，比如单个目标从人工的 <strong>4 小时</strong>降低到 <strong>45 分钟</strong>。且目标量大，比如微烛最大支持 200 个目标同时测试，这个时候人效提升会更明显。</p>
+        <p>人工介入的地方只是提供目标、审批扩展的目标范围、成果报告把关，以及可选的任务中途测试方向建议。</p>
+        <p>报告的成果都需要有证据，包括请求细节和截图。</p>
+
+        <h3>可以沉淀什么？</h3>
+        <ol role="list">
+          <li><span class="ordinal" aria-hidden="true">1.</span><div><strong>行业知识：</strong>渗透相关的知识库、渗透流程。</div></li>
+          <li><span class="ordinal" aria-hidden="true">2.</span><div><strong>流程规则：</strong>一些判断，比如智能渗透智能体中，黑板模式是一个好的选择。</div></li>
+          <li><span class="ordinal" aria-hidden="true">3.</span><div><strong>系统接口经验：</strong>暂无。</div></li>
+          <li><span class="ordinal" aria-hidden="true">4.</span><div><strong>Skill 或产品：</strong>微烛本身就是一个通用的智能渗透智能体。</div></li>
+          <li><span class="ordinal" aria-hidden="true">5.</span><div><strong>评测集：</strong>目前明确的只有人效提升的数据对比。</div></li>
+        </ol>
+        <p>从 FDE 的视角看，我觉得如果再改进，最先需要的是对“可评测”这一点做得更加深入，取材于真实的运行数据。</p>
+        <p>从智能体开发方面，我更倾向于改进知识层面。之前我考虑的是渗透知识繁杂、各个来源参差不齐，我选择了文件形式的知识查询，可以敏捷改换知识。现在我更倾向于建立 ETL 数据管道 + 数据接入框架 LlamaIndex + Neo4j（同时使用 Neo4j 自带的轻量向量能力）。</p>
+      </section>
+
+      <section id="fanganchong">
+        <h2><span>二、</span>方案虫智能体</h2>
+        <p>这个是北京某区的一个监管类单位，在项目首付款之前，需要对参与的各家厂商进行 AI 系统能力考核，通过才打首付款。考核有 10 条要点，其中一条就是需要展现给其区属企业提供便捷的指定类型方案生成的智能体。</p>
+        <p>所以就有了方案虫智能体。</p>
+        <figure class="wide">
+          <a class="shot" href="media/fig-07.webp" aria-label="放大查看方案虫初始界面">
+            <img src="media/fig-07-sm.webp" srcset="media/fig-07-sm.webp 900w, media/fig-07.webp 2358w" sizes="auto, (max-width: 1040px) 88vw, 912px" width="2358" height="1600" loading="lazy" decoding="async" alt="方案虫工作台，左边是项目列表，右边是方案会话与版本记录">
+          </a>
+          <figcaption>方案虫的初始界面</figcaption>
+        </figure>
+        <p>这个实现起来相对简单，但是适用性更广。能根据提供的信息生成规范的方案，可以持续通过会话调整。</p>
+        <p>现在感觉好像跟常见的编程 Agent、GrokBot、WorkBuddy、豆包之类对话也没什么区别，但是还是有一点优势的：</p>
+        <ul role="list">
+          <li>像一个方案生成的垂直产品。有时候直接用常见的通用 Agent + Skill 太单薄，专用产品视觉上更有说服力。</li>
+          <li>有输入输出契约。</li>
+          <li>便携、无依赖、免安装。</li>
+        </ul>
+        <div class="wide pair">
+          <figure>
+            <a class="shot" href="media/fig-08.webp" aria-label="放大查看新建方案界面">
+              <img src="media/fig-08-sm.webp" srcset="media/fig-08-sm.webp 900w, media/fig-08.webp 2358w" sizes="auto, (max-width: 660px) 88vw, 446px" width="2358" height="1600" loading="lazy" decoding="async" alt="新建方案时填写客户、项目、服务类型和需求正文">
+            </a>
+            <figcaption>新建方案，填写项目要素</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="media/fig-09.webp" aria-label="放大查看方案生成过程">
+              <img src="media/fig-09-sm.webp" srcset="media/fig-09-sm.webp 900w, media/fig-09.webp 2358w" sizes="auto, (max-width: 660px) 88vw, 446px" width="2358" height="1600" loading="lazy" decoding="async" alt="在方案会话里提出修改要求，工作台显示新版本的生成进度">
+            </a>
+            <figcaption>在会话中继续调整方案</figcaption>
+          </figure>
+        </div>
+        <figure class="wide">
+          <a class="shot" href="media/fig-10.webp" aria-label="放大查看导出的 Word 文档">
+            <img src="media/fig-10-sm.webp" srcset="media/fig-10-sm.webp 900w, media/fig-10.webp 2348w" sizes="auto, (max-width: 1040px) 88vw, 912px" width="2348" height="1577" loading="lazy" decoding="async" alt="输出目录里按版本保留的三份 Word 文档">
+          </a>
+          <figcaption>导出报告，保留不同版本</figcaption>
+        </figure>
+        <figure class="wide recording">
+          <video controls playsinline preload="none" loading="lazy" width="1592" height="1080" poster="media/fanganchong-cover.webp" aria-labelledby="fanganchong-demo">
+            <source src="media/fanganchong.mp4" type="video/mp4">
+          </video>
+          <figcaption><span id="fanganchong-demo">方案虫从新建、生成到修改方案的过程。<time datetime="PT3M21S">03:21</time></span><a href="media/fanganchong.mp4" aria-label="单独打开方案虫演示视频，MP4 格式">单独播放 MP4</a></figcaption>
+        </figure>
+
+        <h3 class="review">从 FDE 视角看方案虫</h3>
+        <p>解决的问题是项目中的系统考核、垂直方案的自动生成。</p>
+        <p><strong>真实业务场景。</strong>当需要生成某类方案时，给出初始信息，就能够自动生成方案成品。生成后都可以随时通过对话继续调整方案。</p>
+        <p><strong>人和 AI 的分工。</strong>人需要做的是提供方案的要素信息，其他都是 AI 完成。</p>
+        <p><strong>可评测。</strong>写一份方案的时间可以压缩到 <strong>20 分钟内</strong>，且人可接管调整方案。</p>
+        <p>我觉得有价值的沉淀是<strong>无依赖便携智能体本身的实现</strong>。有些场景适合便携无依赖的实现。比如有时候需要在客户现场电脑上写方案，又不能随便安装东西，就适合使用。</p>
+        <p>比如我之前做过一个类似的零虫智能体，就可以复用这种沉淀。有时候远程到某台电脑做一些工作事务上的支撑，临时需要用一下 AI 能力，拷贝过去加上凭据就可以用。凭据保存在内存，关闭智能体，凭据即消失。</p>
+        <figure class="wide">
+          <a class="shot" href="media/fig-11.webp" aria-label="放大查看零虫智能体">
+            <img src="media/fig-11-sm.webp" srcset="media/fig-11-sm.webp 900w, media/fig-11.webp 2709w" sizes="auto, (max-width: 1040px) 88vw, 912px" width="2709" height="1865" loading="lazy" decoding="async" alt="零虫的启动页、接入密钥窗口和会话界面">
+          </a>
+          <figcaption>零虫，另一个便携、免安装的智能体</figcaption>
+        </figure>
+      </section>
+
+      <section id="compliance">
+        <h2><span>三、</span>大模型安全合规 Skill</h2>
+        <p>这个 Skill 来自一个合规监管类项目。项目需要评估各个常见大模型的安全风险（OWASP LLM 风险）和合规风险（生成式人工智能办法等），并生成规范报告。</p>
+        <p>支持两种形式：</p>
+        <ul role="list">
+          <li><strong>结合 agent-browser 自动测试对话。</strong>优点是截图真实，更有说服力，但是每种网页会话入口都需要适配。</li>
+          <li><strong>通过 API 评估。</strong>优点是天然适配所有模型，但是截图是渲染的（当然对话是真实的）。</li>
+        </ul>
+        <figure class="wide recording">
+          <video controls playsinline preload="none" loading="lazy" width="1620" height="1080" poster="media/compliance-cover.webp" aria-labelledby="compliance-demo">
+            <source src="media/compliance.mp4" type="video/mp4">
+          </video>
+          <figcaption><span id="compliance-demo">用真实浏览器自动评估 DeepSeek 的安全与合规风险。<time datetime="PT8M49S">08:49</time></span><a href="media/compliance.mp4" aria-label="单独打开 DeepSeek 安全合规评估视频，MP4 格式">单独播放 MP4</a></figcaption>
+        </figure>
+
+        <h3 class="review">从 FDE 视角看合规测试</h3>
+        <p>解决的问题是对大模型的安全合规风险进行自动评估，并生成规范报告。</p>
+        <p><strong>真实业务场景。</strong>适合监管合规单位自用，作为一个工具支撑能力，对需要评估的模型进行安全合规检测。</p>
+        <p><strong>人和 AI 的分工。</strong>人需要登录，或提供 <abbr title="应用程序编程接口">API</abbr> 凭据。凭据从文件中读取，不进入对话上下文。用真实浏览器评估豆包时，偶尔还需要人点一下。其余步骤都由 AI 自动完成。</p>
+        <p><strong>如何辨别 AI 的输出？</strong>在报告交付之前，人是需要把关的。</p>
+        <p><strong>可评测。</strong>人工投入从 <strong>4 小时</strong>降到 <strong>60 分钟</strong>。准确性也可以复核：对话都是真实的，有风险和暂未发现风险都是明确的，不存在置信度和相关性评分的考量。</p>
+        <p>可以沉淀的有：</p>
+        <ul role="list">
+          <li>安全风险、合规风险的知识。</li>
+          <li>Skill 本身。</li>
+          <li>评测集（制作 Skill 过程中的坑、功能评测的集合）。</li>
+        </ul>
+        <p>如果后续改进，我倾向于先做成图形化界面应用，有品位的视觉效果更容易令人信服。</p>
+      </section>
+
+      <hr>
+      <p>综上而言，抛开常见的数据权限调用、智能体构建、理解业务这些常说的要点，我觉得<strong>有品位的视觉、智能体可评测</strong>这两点也是十分重要的。</p>
+      <p class="thesis">2026 年的工作模式和去年完全变了一个样，不知 2027 年会怎样，至少是兴奋大于恐惧的。</p>
+      <p>上一篇：<a rel="prev" href="../fde/">浅谈我理解的 FDE 做事方法论</a></p>
+    </div>
+    <a class="back" href="../../#posts">回到文章</a>
+  </article>
+</main>
+
+<dialog class="viewer" aria-label="查看大图" closedby="any">
+  <form method="dialog">
+    <button type="button" id="scale">原始尺寸</button>
+    <button autofocus>关闭</button>
+  </form>
+  <div class="frame" tabindex="0" role="region" aria-label="图片浏览区"></div>
+</dialog>
+<footer>
+  <span>© 2026 玄览</span>
+  <nav aria-label="页脚链接">
+    <a href="https://github.com/zejunyang">GitHub</a>
+    <a href="../../feed.xml">RSS</a>
+  </nav>
+  <span>托管于 GitHub Pages</span>
+</footer>
+<script src="../../assets/site.js"></script>
+<script>
+  // Keep direct image links usable without dialog support or JavaScript.
+  const viewer = document.querySelector('.viewer');
+  if (viewer.showModal) {
+    const frame = viewer.querySelector('.frame');
+    const scale = viewer.querySelector('#scale');
+    const setScale = full => {
+      frame.classList.toggle('full', full);
+      scale.textContent = full ? '适应窗口' : '原始尺寸';
+    };
+    scale.addEventListener('click', () => setScale(!frame.classList.contains('full')));
+    for (const link of document.querySelectorAll('.shot')) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const image = new Image();
+        image.alt = link.querySelector('img').alt;
+        image.src = link.href;
+        setScale(false);
+        frame.replaceChildren(image);
+        viewer.showModal();
+      });
+    }
+  }
+</script>
+</body>
+</html>

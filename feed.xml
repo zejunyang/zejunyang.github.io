@@ -6,6 +6,13 @@
   <description>一个关于智能体、符号与旧书的个人博客。</description>
   <language>zh-CN</language>
   <item>
+    <title>从 FDE 视角重新审视之前响应项目指标的 AI 智能体</title>
+    <link>https://zejunyang.github.io/posts/fde-agents/</link>
+    <guid>https://zejunyang.github.io/posts/fde-agents/</guid>
+    <pubDate>Wed, 23 Dec 2026 09:18:54 GMT</pubDate>
+    <description>回头看微烛、方案虫和大模型安全合规 Skill：哪些事交给了 AI，哪些还得人来把关？</description>
+  </item>
+  <item>
     <title>浅谈我理解的FDE做事方法论</title>
     <link>https://zejunyang.github.io/posts/fde/</link>
     <guid>https://zejunyang.github.io/posts/fde/</guid>
